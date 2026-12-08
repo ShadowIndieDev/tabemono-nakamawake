@@ -1,4 +1,4 @@
-// たべもの なかまわけ げーむ v3.0 — 月〜金のクイズを共通の保存先（Google Apps Script）に置く版。
+// たべもの なかまわけ げーむ v3.4 — 月〜金のクイズを共通の保存先（Google Apps Script）に置く版。
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -73,9 +73,8 @@ const ERR = {
 };
 
 // 変更は「その曜日だけ」を保存。ほかの端末が先に保存していたら上書きせず、最新を読み直す。
-async function saveDay(change) {
+async function saveDay(change, target = day, quiet = false) {
     if (saving) return false;
-    const target = day;
     const draft = JSON.parse(JSON.stringify(week[target].data));
     change(draft);
     saving = true; setBusy(true); setStatus(dayName(target) + 'を保存中…');
@@ -84,7 +83,7 @@ async function saveDay(change) {
         if (r.ok) {
             week[target] = { data: r.data, updatedAt: r.updatedAt };
             store.set(STORE.cache, JSON.stringify(week));
-            setStatus(dayName(target) + 'を保存しました。');
+            if (!quiet) setStatus(dayName(target) + 'を保存しました。');
             return true;
         }
         if (r.error === 'conflict') {
@@ -260,6 +259,26 @@ $('save-icons').onclick = async () => {
         if (v) vals[c] = v;
     }
     if (await saveDay(d => { d.icons = vals; })) alert('ボタンのイラストを保存しました。');
+};
+// ---------- 登録のリセット（v3.4）：献立とボタンのイラストを空にする ----------
+const resetDraft = d => { d.foods = []; d.icons = {}; };
+$('reset-day').onclick = async () => {
+    const target = day;
+    if (!confirm(`${dayName(target)}の献立とボタンのイラストを、すべて消します。\nほかの端末にも同じように反映されます。よろしいですか？`)) return;
+    if (await saveDay(resetDraft, target)) { clearShare(); alert(`${dayName(target)}の登録をリセットしました。`); }
+};
+$('reset-week').onclick = async () => {
+    if (!confirm('月曜日から金曜日まで、すべての献立とボタンのイラストを消します。\nほかの端末にも同じように反映されます。よろしいですか？')) return;
+    const done = [];
+    for (const [d] of DAYS) {
+        const w = week[d].data;
+        if (!w.foods.length && !Object.keys(w.icons || {}).length) { done.push(d); continue; }
+        setStatus(dayName(d) + 'をリセット中…');
+        if (await saveDay(resetDraft, d, true)) done.push(d); else break;
+    }
+    clearShare();
+    if (done.length === DAYS.length) { setStatus('月〜金の登録をリセットしました。'); alert('月〜金の登録をリセットしました。'); }
+    else alert('途中で止まりました。もう一度「月〜金すべての登録を消す」を押してください。');
 };
 // ---------- 共有コード（2.0.3 と同じ形：FG1＝圧縮、FG0＝圧縮なし。前の版のコードも読める） ----------
 async function compressText(text) {

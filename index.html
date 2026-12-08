@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src https: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>たべもの なかまわけ げーむ</title>
-<link rel="stylesheet" href="style.css?v=3.3.1">
+<link rel="stylesheet" href="style.css?v=3.4">
 </head>
 <body>
 
@@ -110,6 +110,15 @@
         <button class="add-btn btn-import" id="share-import">データを読み込む（上書き）</button>
     </div>
 
+    <hr>
+
+    <h3>登録のリセット</h3>
+    <div class="setting-form reset-box">
+        <p class="note">献立とボタンのイラストを一度に消して、はじめの空の状態に戻します。ほかの端末にも同じように反映されます。<br>あとで戻したい時は、先に上の「共有コードを作る」で控えを残しておくと、読み込んで戻せます。</p>
+        <button class="add-btn btn-reset" id="reset-day">この曜日の登録をすべて消す</button>
+        <button class="add-btn btn-reset" id="reset-week">月〜金すべての登録を消す</button>
+    </div>
+
     <details class="api-box" id="api-box">
         <summary>保存先の設定（はじめの1回だけ）</summary>
         <p class="note">保存先のURLがこのページに入っていない時だけ、Apps Script のウェブアプリのURLを入れます。</p>
@@ -121,7 +130,7 @@
     </details>
 </div>
 
-<script src="config.js?v=3.3.1"></script>
-<script src="app.js?v=3.3.1"></script>
+<script src="config.js?v=3.4"></script>
+<script src="app.js?v=3.4"></script>
 </body>
 </html>
